@@ -50,6 +50,19 @@
         <h2 id="h-add">Extras</h2>
         <div id="addons"></div>
       </section>
+      <section aria-labelledby="h-event">
+        <h2 id="h-event">Your event</h2>
+        <form id="book">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
+          <label>Event date<input name="date" type="date" required></label>
+          <label>Venue and city<input name="venue" required></label>
+          <label>Set time (optional)<input name="time" placeholder="11 PM to 12 AM"></label>
+          <label class="wide">Artist, event name and anything else (optional)<textarea name="notes" rows="4"></textarea></label>
+          <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+        </form>
+      </section>
       <noscript>Turn on JavaScript to see packages and build a quote.</noscript>
     </main>
 
@@ -61,8 +74,8 @@
       <div id="discount"></div>
       <div class="total" aria-live="polite"><span>Total</span><strong id="total"></strong></div>
       <p id="deposit"></p>
-      <a class="btn main" id="book-btn" href="#quote">Book now</a>
-      <p class="hint">Opens an email to us with your quote filled in.</p>
+      <button type="submit" form="book" class="btn main" id="book-btn">Request this booking</button>
+      <p class="hint" id="book-msg" role="status">Nothing is charged here. We reply by email to confirm. <a id="email-link" href="#quote">Email us instead</a></p>
       <div class="two">
         <button type="button" class="btn" id="copy-btn">Copy quote</button>
         <button type="button" class="btn" id="print-btn">Print or PDF</button>

@@ -3,6 +3,10 @@
    TEAM DISCOUNT: clients never see a discount box. To quote someone a
    discount, open https://pricing.bassfacenation.com/?team                 */
 
+/* Where booking requests go: a Google Form owned by BFN, which HQ reads.
+   While this is null, the button opens an email with everything filled in. */
+const BOOKING_FORM = null;
+
 const $ = (id) => document.getElementById(id);
 
 // Format a number as money, e.g. 1234.5 -> "$1,234.50" (or whole if round)
@@ -132,7 +136,7 @@ function render() {
   $("print-includes").innerHTML = `<b>${currentPackage().name} includes</b>${list(currentPackage().includes)}`;
   $("total").textContent = $("bar-total").textContent = money(total);
   $("deposit").textContent = `${money(deposit)} deposit to book (${CONFIG.depositPercent}%)`;
-  $("book-btn").href = bookingEmailUrl();
+  $("email-link").href = bookingEmailUrl();
 }
 
 
@@ -154,14 +158,47 @@ function quoteAsText() {
   ].join("\n");
 }
 
+const field = (name) => $("book").elements[name].value.trim();
+
 function bookingEmailUrl() {
   const body = [
     `Hi ${CONFIG.businessName},`, "", "I'd like to book the following:", "", ...quoteLines(), "",
-    "Event date: ", "Venue / location: ", "Set time (if known): ", "Name: ", "Phone: ", "",
-    "Anything else we should know:",
+    `Event date: ${field("date")}`, `Venue and city: ${field("venue")}`, `Set time: ${field("time")}`,
+    `Name: ${field("name")}`, `Phone: ${field("phone")}`, "",
+    `Anything else: ${field("notes")}`,
   ].join("\r\n");
   const subject = `Booking request: ${currentPackage().name} (${money(calculate().total)})`;
   return `mailto:${CONFIG.bookingEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+
+/* ---------- Send the booking request ---------- */
+
+async function sendBooking(e) {
+  e.preventDefault();
+  if (field("website")) return;  // filled in only by spam bots
+  if (!BOOKING_FORM) { location.href = bookingEmailUrl(); return; }
+
+  const { entries, url } = BOOKING_FORM;
+  const data = new URLSearchParams();
+  for (const name of ["name", "email", "phone", "date", "venue", "time", "notes"]) data.set(entries[name], field(name));
+  data.set(entries.package, currentPackage().name);
+  data.set(entries.total, money(calculate().total));
+  data.set(entries.quote, quoteLines().join("\n"));
+
+  const btn = $("book-btn");
+  btn.disabled = true;
+  btn.textContent = "Sending";
+  try {
+    await fetch(url, { method: "POST", mode: "no-cors", body: data });
+    btn.hidden = true;
+    $("book-msg").className = "done";
+    $("book-msg").textContent = `Request sent. We will reply to ${field("email")}.`;
+  } catch {
+    btn.disabled = false;
+    btn.textContent = "Try again";
+    $("book-msg").firstChild.textContent = "That did not go through. Check your connection and try again. ";
+  }
 }
 
 
@@ -183,6 +220,8 @@ buildAddons();
 buildDiscount();
 render();
 
+$("book").addEventListener("submit", sendBooking);
+$("book").addEventListener("input", render);
 $("copy-btn").addEventListener("click", async (e) => {
   const btn = e.currentTarget;
   try {
