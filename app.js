@@ -1,119 +1,19 @@
-/* =========================================================================
-   EVENT MEDIA — PRICING
-   =========================================================================
-   👉 THIS TOP SECTION IS THE ONLY PART YOU NEED TO EDIT TO CHANGE PRICES.
-   Change any number, label, or line of text below and save the file.
-   Everything else further down just makes the app work.
-   ========================================================================= */
+/* Runs the pricing page. Prices, packages and wording are in prices.js.
 
-const CONFIG = {
+   TEAM DISCOUNT: clients never see a discount box. To quote someone a
+   discount, open https://pricing.bassfacenation.com/?team                 */
 
-  // ---- Your business name (shows at the top of the app) ----
-  businessName: "Bassface Nation",
-
-  // ---- Where "Book now" requests get emailed ----
-  bookingEmail: "office@bassfacenation.com",
-
-  // ---- The currency symbol used everywhere ----
-  currency: "$",
-
-  /* ---- PACKAGES: the customer picks ONE of these ----
-     price      = the base price
-     summary    = short line shown under the name
-     includes   = bullet points listed in the quote                       */
-  packages: [
-    {
-      id: "artist_spotlight",
-      name: "Artist Spotlight",
-      price: 300,
-      summary: "Our standard package — full coverage of a one-hour set",
-      includes: [
-        "1 hour set coverage",
-        "10 videos",
-        "20–30 images",
-        "Audio recording (when a clean front-of-house feed is available)",
-        "1 photographer + 1 videographer",
-      ],
-    },
-    {
-      id: "big_shot",
-      name: "The Big Shot",
-      price: 600,
-      summary: "Mid-tier — multi-cam coverage plus press and social content",
-      includes: [
-        "Everything in Artist Spotlight",
-        "30–40 images",
-        "10–15 press photos",
-        "Multi-cam (minimum 2 additional angles)",
-        "20 social media clips",
-      ],
-    },
-    {
-      id: "main_event",
-      name: "The Main Event",
-      price: 1200,
-      summary: "Top tier — shot by the Bassface Nation crew",
-      includes: [
-        "25 micro content pieces",
-        "50 set images",
-        "20 press images",
-        "Full set multi-cam",
-        "Event recap video",
-        "Personalized carousel of images",
-      ],
-    },
-    {
-      id: "main_event_subbed",
-      name: "The Main Event (Subbed Out)",
-      price: 1000,
-      summary: "Same deliverables, shot by a subcontracted crew",
-      includes: [
-        "25 micro content pieces",
-        "50 set images",
-        "20 press images",
-        "Full set multi-cam",
-        "Event recap video",
-        "Personalized carousel of images",
-      ],
-    },
-  ],
-
-  /* ---- ADD-ONS: extra things the customer can toggle on ----
-     type "toggle"   = on/off, adds `price` once
-     type "quantity" = customer enters a number, adds price × quantity
-     unit            = shown next to the quantity box (e.g. "hours")       */
-  addons: [
-    { id: "extra_hours",   name: "Extra coverage",             type: "quantity", price: 150, unit: "hours" },
-    { id: "extra_photos",  name: "Extra edited photos",        type: "quantity", price: 60,  unit: "×25 photos" },
-    { id: "extra_cams",    name: "Additional cameras",         type: "quantity", price: 185, unit: "camera" },
-    { id: "travel_miles",  name: "Travel beyond 25 miles",     type: "quantity", price: 1.5, unit: "miles" },
-    { id: "nyc_tolls",     name: "NYC / five boroughs travel (est. tolls)", type: "toggle", price: 40 },
-    { id: "drone",         name: "Drone aerial coverage",      type: "toggle",   price: 200 },
-    { id: "same_day_reel", name: "Same-day highlight reel",    type: "toggle",   price: 400 },
-    { id: "multitrack",    name: "Multitrack audio recording", type: "toggle",   price: 75 },
-    { id: "rush",          name: "Rush 48-hour delivery",      type: "toggle",   price: 350 },
-  ],
-
-  // ---- Deposit required to book, as a percentage of the total ----
-  depositPercent: 50,
-
-/* =========================================================================
-   👆 STOP EDITING HERE. The code below runs the app.
-   ========================================================================= */
-};
-
-
-/* ---------- Helpers ---------- */
+const $ = (id) => document.getElementById(id);
 
 // Format a number as money, e.g. 1234.5 -> "$1,234.50" (or whole if round)
 function money(n) {
   const rounded = Math.round(n * 100) / 100;
-  const hasCents = rounded % 1 !== 0;
   return CONFIG.currency + rounded.toLocaleString("en-US", {
-    minimumFractionDigits: hasCents ? 2 : 0,
+    minimumFractionDigits: rounded % 1 !== 0 ? 2 : 0,
     maximumFractionDigits: 2,
   });
 }
+const amount = (n) => (n < 0 ? "−" + money(-n) : money(n));
 
 // The current selection, kept in one place
 const state = {
@@ -122,74 +22,81 @@ const state = {
   discountPercent: 0,
 };
 
+const currentPackage = () => CONFIG.packages.find((p) => p.id === state.packageId);
+const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
 
-/* ---------- Build the screen ---------- */
+
+/* ---------- Build the screen (once) ---------- */
 
 function buildPackages() {
-  const wrap = document.getElementById("packages");
-  wrap.innerHTML = "";
-  CONFIG.packages.forEach((pkg) => {
-    const selected = pkg.id === state.packageId;
-    const card = document.createElement("button");
-    card.className = "package" + (selected ? " selected" : "");
-    card.type = "button";
-    card.innerHTML = `
-      <div class="package-head">
-        <span class="package-name">${pkg.name}</span>
-        <span class="package-price">${money(pkg.price)}</span>
+  $("packages").innerHTML = CONFIG.packages.map((p) => `
+    <div class="pkg">
+      <input type="radio" name="package" value="${p.id}" aria-labelledby="${p.id}-n ${p.id}-p"
+             aria-describedby="${p.id}-d" ${p.id === state.packageId ? "checked" : ""}>
+      <div class="pkg-head">
+        <span class="name" id="${p.id}-n">${p.name}</span>
+        <span class="price" id="${p.id}-p">${money(p.price)}</span>
       </div>
-      <p class="package-summary">${pkg.summary}</p>
-      <ul class="package-includes">
-        ${pkg.includes.map((i) => `<li>${i}</li>`).join("")}
-      </ul>
-    `;
-    card.addEventListener("click", () => {
-      state.packageId = pkg.id;
-      render();
-    });
-    wrap.appendChild(card);
+      <div id="${p.id}-d">
+        <p class="sum">${p.summary}</p>
+        ${list(p.includes)}
+      </div>
+    </div>`).join("");
+
+  $("packages").addEventListener("change", (e) => {
+    state.packageId = e.target.value;
+    render();
   });
 }
 
 function buildAddons() {
-  const wrap = document.getElementById("addons");
-  wrap.innerHTML = "";
   CONFIG.addons.forEach((addon) => {
     const row = document.createElement("div");
-    row.className = "addon";
+    row.className = "add";
+    const set = (v) => {
+      if (v > 0) state.addons[addon.id] = v;
+      else delete state.addons[addon.id];
+      row.classList.toggle("on", v > 0);
+      render();
+    };
 
     if (addon.type === "toggle") {
-      const on = !!state.addons[addon.id];
       row.innerHTML = `
-        <label class="addon-main">
-          <input type="checkbox" ${on ? "checked" : ""}>
-          <span class="addon-name">${addon.name}</span>
-        </label>
-        <span class="addon-price">${money(addon.price)}</span>
-      `;
-      row.querySelector("input").addEventListener("change", (e) => {
-        if (e.target.checked) state.addons[addon.id] = 1;
-        else delete state.addons[addon.id];
-        render();
-      });
+        <label class="n" for="${addon.id}">${addon.name}</label>
+        <span class="amt">${money(addon.price)}</span>
+        <span class="ctl"><input class="check" type="checkbox" id="${addon.id}"></span>`;
+      row.querySelector("input").addEventListener("change", (e) => set(e.target.checked ? 1 : 0));
     } else {
-      const qty = state.addons[addon.id] || 0;
       row.innerHTML = `
-        <div class="addon-main">
-          <span class="addon-name">${addon.name}</span>
-          <span class="addon-unit">${money(addon.price)} / ${addon.unit}</span>
-        </div>
-        <input class="addon-qty" type="number" min="0" step="1" value="${qty}"
-               aria-label="${addon.name} quantity">
-      `;
-      row.querySelector("input").addEventListener("input", (e) => {
-        const v = Math.max(0, parseFloat(e.target.value) || 0);
-        if (v > 0) state.addons[addon.id] = v;
-        else delete state.addons[addon.id];
-        renderTotalsOnly();
-      });
+        <span class="n">${addon.name}</span>
+        <span class="amt">${money(addon.price)} per ${addon.unit}</span>
+        <span class="ctl"><span class="qty">
+          <button type="button" aria-label="Less: ${addon.name}">−</button>
+          <input type="number" inputmode="numeric" min="0" step="1" value="0" aria-label="${addon.name}, number of ${addon.units}">
+          <button type="button" aria-label="More: ${addon.name}">+</button>
+        </span></span>`;
+      const input = row.querySelector("input");
+      const [less, more] = row.querySelectorAll("button");
+      const read = () => Math.max(0, Math.floor(Number(input.value)) || 0);
+      const step = (d) => { input.value = Math.max(0, read() + d); set(read()); };
+      less.addEventListener("click", () => step(-1));
+      more.addEventListener("click", () => step(1));
+      input.addEventListener("input", () => set(read()));
+      input.addEventListener("blur", () => { input.value = read(); });
+      input.addEventListener("focus", () => input.select());
     }
-    wrap.appendChild(row);
+    $("addons").appendChild(row);
+  });
+}
+
+// Only on the team link (?team)
+function buildDiscount() {
+  if (!new URLSearchParams(location.search).has("team")) return;
+  $("discount").innerHTML =
+    '<label class="disc">Team discount % <input type="number" min="0" max="100" value="0"></label>';
+  $("discount").querySelector("input").addEventListener("input", (e) => {
+    state.discountPercent = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
+    render();
   });
 }
 
@@ -197,163 +104,96 @@ function buildAddons() {
 /* ---------- Do the math ---------- */
 
 function calculate() {
-  const pkg = CONFIG.packages.find((p) => p.id === state.packageId);
-  const lines = [{ label: pkg.name + " package", amount: pkg.price }];
+  const pkg = currentPackage();
+  const lines = [{ label: pkg.name, amount: pkg.price }];
 
   CONFIG.addons.forEach((addon) => {
     const qty = state.addons[addon.id];
     if (!qty) return;
-    if (addon.type === "toggle") {
-      lines.push({ label: addon.name, amount: addon.price });
-    } else {
-      lines.push({
-        label: `${addon.name} (${qty} ${addon.unit})`,
-        amount: addon.price * qty,
-      });
-    }
+    const count = addon.type === "quantity" ? ` (${qty} ${qty === 1 && addon.id !== "extra_photos" ? addon.unit : addon.units})` : "";
+    lines.push({ label: addon.name + count, amount: addon.price * qty });
   });
 
   const subtotal = lines.reduce((sum, l) => sum + l.amount, 0);
   const discount = subtotal * (state.discountPercent / 100);
+  if (discount > 0) lines.push({ label: `Discount (${state.discountPercent}%)`, amount: -discount });
   const total = subtotal - discount;
-  const deposit = total * (CONFIG.depositPercent / 100);
-
-  return { lines, subtotal, discount, total, deposit };
+  return { lines, total, deposit: total * (CONFIG.depositPercent / 100) };
 }
 
 
 /* ---------- Show the results ---------- */
 
-function renderTotalsOnly() {
-  const { lines, subtotal, discount, total, deposit } = calculate();
-
-  const breakdown = document.getElementById("breakdown");
-  breakdown.innerHTML = lines
-    .map((l) => `<div class="line"><span>${l.label}</span><span>${money(l.amount)}</span></div>`)
-    .join("");
-
-  const discountRow = document.getElementById("discount-row");
-  if (state.discountPercent > 0) {
-    discountRow.style.display = "flex";
-    discountRow.querySelector(".discount-label").textContent =
-      `Discount (${state.discountPercent}%)`;
-    discountRow.querySelector(".discount-amount").textContent = "−" + money(discount);
-  } else {
-    discountRow.style.display = "none";
-  }
-
-  document.getElementById("subtotal").textContent = money(subtotal);
-  document.getElementById("total").textContent = money(total);
-  document.getElementById("deposit").textContent =
-    `${money(deposit)} deposit to book (${CONFIG.depositPercent}%)`;
-}
-
 function render() {
-  buildPackages();
-  buildAddons();
-  renderTotalsOnly();
+  const { lines, total, deposit } = calculate();
+  $("breakdown").innerHTML = lines
+    .map((l) => `<div class="line"><span>${l.label}</span><span class="amt">${amount(l.amount)}</span></div>`)
+    .join("");
+  $("print-includes").innerHTML = `<b>${currentPackage().name} includes</b>${list(currentPackage().includes)}`;
+  $("total").textContent = $("bar-total").textContent = money(total);
+  $("deposit").textContent = `${money(deposit)} deposit to book (${CONFIG.depositPercent}%)`;
+  $("book-btn").href = bookingEmailUrl();
 }
 
 
-/* ---------- Copy quote to clipboard (for sending to a client) ---------- */
+/* ---------- The quote as text, for copying and for the booking email ---------- */
+
+function quoteLines() {
+  const { lines, total, deposit } = calculate();
+  return [
+    ...lines.map((l) => `- ${l.label}: ${amount(l.amount)}`),
+    `- TOTAL: ${money(total)}`,
+    `- Deposit to book (${CONFIG.depositPercent}%): ${money(deposit)}`,
+  ];
+}
 
 function quoteAsText() {
-  const pkg = CONFIG.packages.find((p) => p.id === state.packageId);
-  const { lines, subtotal, discount, total, deposit } = calculate();
-  const rows = [];
-  rows.push(CONFIG.businessName.toUpperCase());
-  rows.push("Quote");
-  rows.push("");
-  lines.forEach((l) => rows.push(pad(l.label, money(l.amount))));
-  rows.push("-".repeat(40));
-  rows.push(pad("Subtotal", money(subtotal)));
-  if (state.discountPercent > 0) rows.push(pad(`Discount (${state.discountPercent}%)`, "-" + money(discount)));
-  rows.push(pad("TOTAL", money(total)));
-  rows.push("");
-  rows.push(`${money(deposit)} deposit to book (${CONFIG.depositPercent}%).`);
-  rows.push("");
-  rows.push("Includes: " + pkg.includes.join("; ") + ".");
-  return rows.join("\n");
+  return [
+    `${CONFIG.businessName} quote`, "", ...quoteLines(), "",
+    `${currentPackage().name} includes: ${currentPackage().includes.join("; ")}.`,
+  ].join("\n");
 }
-
-// Line up a label on the left and amount on the right within 40 chars
-function pad(label, amount) {
-  const width = 40;
-  const space = Math.max(1, width - label.length - amount.length);
-  return label + " ".repeat(space) + amount;
-}
-
-
-/* ---------- Book now: open the client's email app with the quote filled in ---------- */
 
 function bookingEmailUrl() {
-  const pkg = CONFIG.packages.find((p) => p.id === state.packageId);
-  const { lines, subtotal, discount, total, deposit } = calculate();
-
-  const body = [];
-  body.push("Hi " + CONFIG.businessName + ",");
-  body.push("");
-  body.push("I'd like to book the following:");
-  body.push("");
-  lines.forEach((l) => body.push("- " + l.label + ": " + money(l.amount)));
-  if (state.discountPercent > 0) {
-    body.push("- Subtotal: " + money(subtotal));
-    body.push("- Discount (" + state.discountPercent + "%): -" + money(discount));
-  }
-  body.push("- TOTAL: " + money(total));
-  body.push("- Deposit to book (" + CONFIG.depositPercent + "%): " + money(deposit));
-  body.push("");
-  body.push("Event date: ");
-  body.push("Venue / location: ");
-  body.push("Set time (if known): ");
-  body.push("Name: ");
-  body.push("Phone: ");
-  body.push("");
-  body.push("Anything else we should know:");
-
-  const subject = "Booking request — " + pkg.name + " (" + money(total) + ")";
-  return "mailto:" + CONFIG.bookingEmail +
-    "?subject=" + encodeURIComponent(subject) +
-    "&body=" + encodeURIComponent(body.join("\n"));
+  const body = [
+    `Hi ${CONFIG.businessName},`, "", "I'd like to book the following:", "", ...quoteLines(), "",
+    "Event date: ", "Venue / location: ", "Set time (if known): ", "Name: ", "Phone: ", "",
+    "Anything else we should know:",
+  ].join("\r\n");
+  const subject = `Booking request: ${currentPackage().name} (${money(calculate().total)})`;
+  return `mailto:${CONFIG.bookingEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 
-/* ---------- Wire up the buttons ---------- */
-
-function init() {
-  document.getElementById("business-name").textContent = CONFIG.businessName;
-  document.title = CONFIG.businessName + " — Pricing";
-
-  const discountInput = document.getElementById("discount-input");
-  discountInput.addEventListener("input", (e) => {
-    state.discountPercent = Math.min(100, Math.max(0, parseFloat(e.target.value) || 0));
-    renderTotalsOnly();
-  });
-
-  document.getElementById("copy-btn").addEventListener("click", async (e) => {
-    try {
-      await navigator.clipboard.writeText(quoteAsText());
-      flash(e.target, "Copied!");
-    } catch {
-      flash(e.target, "Press Ctrl+C");
-    }
-  });
-
-  document.getElementById("print-btn").addEventListener("click", () => window.print());
-
-  document.getElementById("book-btn").addEventListener("click", () => {
-    window.location.href = bookingEmailUrl();
-  });
-
-  render();
-}
+/* ---------- Start ---------- */
 
 // Briefly change a button's text to give feedback
 function flash(btn, msg) {
-  const original = btn.textContent;
+  const original = btn.dataset.label || (btn.dataset.label = btn.textContent);
   btn.textContent = msg;
-  btn.disabled = true;
-  setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1400);
+  setTimeout(() => { btn.textContent = original; }, 1600);
 }
 
-document.addEventListener("DOMContentLoaded", init);
+document.querySelectorAll("a.mail").forEach((a) => {
+  a.textContent = CONFIG.bookingEmail;
+  a.href = "mailto:" + CONFIG.bookingEmail;
+});
+buildPackages();
+buildAddons();
+buildDiscount();
+render();
+
+$("copy-btn").addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  try {
+    await navigator.clipboard.writeText(quoteAsText());
+    flash(btn, "Copied");
+  } catch {
+    flash(btn, "Could not copy");
+  }
+});
+$("print-btn").addEventListener("click", () => window.print());
+
+// On a phone, the total bar steps aside once the quote itself is on screen
+new IntersectionObserver(([e]) => $("bar").classList.toggle("away", e.isIntersecting || e.boundingClientRect.top < 0))
+  .observe($("quote"));

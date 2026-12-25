@@ -2,68 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bassface Nation — Pricing</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BassFace Nation | Event Photo and Video Pricing</title>
+  <meta name="description" content="Photo and video packages for artists, shows and festivals from BassFace Nation in New York. Pick a package, add extras and see your total.">
+  <link rel="canonical" href="https://pricing.bassfacenation.com/">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BassFace Nation">
+  <meta property="og:title" content="BassFace Nation | Event Photo and Video Pricing">
+  <meta property="og:description" content="Pick a package, add extras and see your total.">
+  <meta property="og:url" content="https://pricing.bassfacenation.com/">
+  <meta property="og:image" content="https://pricing.bassfacenation.com/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ProfessionalService","name":"BassFace Nation","url":"https://pricing.bassfacenation.com/","image":"https://pricing.bassfacenation.com/share.jpg","areaServed":"New York City","description":"Event photo and video production for artists, shows and festivals."}
+  </script>
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <h1 id="business-name">Bassface Nation</h1>
-      <p class="tagline">Build a quote — pick a package, add extras, get a price.</p>
-    </header>
-
-    <div class="layout">
-      <!-- LEFT: the choices -->
-      <main class="choices">
-        <section>
-          <h2>1. Choose a package</h2>
-          <div id="packages" class="packages"></div>
-        </section>
-
-        <section>
-          <h2>2. Add extras</h2>
-          <div id="addons" class="addons"></div>
-        </section>
-      </main>
-
-      <!-- RIGHT: the live quote -->
-      <aside class="quote">
-        <div class="quote-inner">
-          <h2>Your quote</h2>
-          <div id="breakdown" class="breakdown"></div>
-
-          <div class="totals">
-            <div class="line"><span>Subtotal</span><span id="subtotal">$0</span></div>
-            <div class="line" id="discount-row" style="display:none">
-              <span class="discount-label">Discount</span>
-              <span class="discount-amount">−$0</span>
-            </div>
-            <div class="line grand"><span>Total</span><span id="total">$0</span></div>
-          </div>
-
-          <p id="deposit" class="deposit"></p>
-
-          <label class="discount-field">
-            Internal discount %
-            <input id="discount-input" type="number" min="0" max="100" step="1" value="0">
-          </label>
-
-          <button id="book-btn" type="button" class="btn primary book">Book now ✉</button>
-          <p class="book-hint">Opens an email to us with your quote attached</p>
-
-          <div class="actions">
-            <button id="copy-btn" type="button" class="btn">Copy quote</button>
-            <button id="print-btn" type="button" class="btn">Print / PDF</button>
-          </div>
-        </div>
-      </aside>
+  <header class="hero">
+    <picture>
+      <source media="(max-width: 700px)" srcset="hero-phone.jpg">
+      <img class="hero-photo" src="hero.jpg" alt="" width="1920" height="1280">
+    </picture>
+    <div class="wrap hero-in">
+      <div class="top">
+        <img class="logo" src="logo.webp" alt="BassFace Nation" width="840" height="367">
+        <a class="mail" href="#quote">Email us</a>
+      </div>
+      <div>
+        <h1>Event photo <br>&amp; video pricing</h1>
+        <p>Pick a package, add what you need, and see your total.</p>
+      </div>
     </div>
+  </header>
+
+  <div class="wrap layout">
+    <main>
+      <section aria-labelledby="h-pkg">
+        <h2 id="h-pkg">Packages</h2>
+        <div id="packages" role="radiogroup" aria-labelledby="h-pkg"></div>
+      </section>
+      <section aria-labelledby="h-add">
+        <h2 id="h-add">Extras</h2>
+        <div id="addons"></div>
+      </section>
+      <noscript>Turn on JavaScript to see packages and build a quote.</noscript>
+    </main>
+
+    <aside class="quote" id="quote" aria-labelledby="h-quote">
+      <img class="print-logo" src="logo.webp" alt="BassFace Nation" width="840" height="367">
+      <h2 id="h-quote">Your quote</h2>
+      <div id="breakdown"></div>
+      <div class="print-only" id="print-includes"></div>
+      <div id="discount"></div>
+      <div class="total" aria-live="polite"><span>Total</span><strong id="total"></strong></div>
+      <p id="deposit"></p>
+      <a class="btn main" id="book-btn" href="#quote">Book now</a>
+      <p class="hint">Opens an email to us with your quote filled in.</p>
+      <div class="two">
+        <button type="button" class="btn" id="copy-btn">Copy quote</button>
+        <button type="button" class="btn" id="print-btn">Print or PDF</button>
+      </div>
+    </aside>
   </div>
 
+  <a class="bar" id="bar" href="#quote"><span>Total <strong id="bar-total"></strong></span><b>See your quote</b></a>
+
+  <footer>
+    <div class="wrap">
+      <span>BassFace Nation, New York</span>
+      <a class="mail" href="#quote">Email us</a>
+      <a href="https://www.instagram.com/bassface.nation/">Instagram</a>
+    </div>
+  </footer>
+  <script src="prices.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
