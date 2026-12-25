@@ -3,9 +3,18 @@
    TEAM DISCOUNT: clients never see a discount box. To quote someone a
    discount, open https://pricing.bassfacenation.com/?team                 */
 
-/* Where booking requests go: a Google Form owned by BFN, which HQ reads.
-   While this is null, the button opens an email with everything filled in. */
-const BOOKING_FORM = null;
+/* Where booking requests go: the "Website booking requests" Google Form in
+   BFN's Google account. HQ reads its spreadsheet every hour. If a question is
+   deleted and re-added in Google Forms, its number here has to be updated. */
+const BOOKING_FORM = {
+  url: "https://docs.google.com/forms/d/e/1FAIpQLSdMnbuh5kwLIqTNYXzDxkO_1ABBHwpMLwu5dr3dXr_9tKFreg/formResponse",
+  entries: {
+    name: "entry.20142385", email: "entry.40131174", phone: "entry.2147151856",
+    date: "entry.924645138", venue: "entry.1635139942", time: "entry.812558458",
+    package: "entry.719794930", total: "entry.935380950",
+    quote: "entry.1809204161", notes: "entry.2007013252",
+  },
+};
 
 const $ = (id) => document.getElementById(id);
 
@@ -177,7 +186,6 @@ function bookingEmailUrl() {
 async function sendBooking(e) {
   e.preventDefault();
   if (field("website")) return;  // filled in only by spam bots
-  if (!BOOKING_FORM) { location.href = bookingEmailUrl(); return; }
 
   const { entries, url } = BOOKING_FORM;
   const data = new URLSearchParams();
